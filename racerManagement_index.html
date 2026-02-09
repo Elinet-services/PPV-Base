@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- MDB Standard (Bootstrap-based UI kit) -->
+    <link href="https://cdn.jsdelivr.net/npm/mdb-ui-kit@3.10.2/css/mdb.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.19/build/css/intlTelInput.min.css" rel="stylesheet">
+
+    <style>
+      body {
+        background: linear-gradient(180deg, #f7f7f7, #ffffff);
+      }
+
+      tr.inactive td {
+        background-color: #fff8db;
+      }
+
+      /* Ensure intl-tel-input spans full width in MDB/Bootstrap grid */
+      .iti {
+        width: 100%;
+      }
+    </style>
+  </head>
+<body class="py-4">
+    <!-- Místo pro zobrazení hlášky nahoře -->
+    <div
+      id="message"
+      class="position-fixed top-0 start-50 translate-middle-x mt-3 d-none"
+      style="z-index: 1050; width: min(600px, 100% - 2rem);"
+    ></div>
+
+    <div class="container">
+      <div class="mb-4">
+        <h1 class="h3 mb-1">Správa závodníků</h1>
+        <div class="text-muted">Administrace registrací a plateb</div>
+      </div>
+
+      <!-- Obrazovka 1: tabulka se seznamem závodníků -->
+      <section id="userListSection">
+        <div class="card shadow-3">
+          <div class="card-body">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+              <div class="input-group ms-md-auto" style="max-width: 420px;">
+                <input
+                  type="text"
+                  class="form-control"
+                  id="advanced-search-input"
+                  placeholder="Vyhledat"
+                >
+                <button data-mdb-ripple-init class="btn btn-primary" id="advanced-search-button" type="button">
+                  <i class="fa fa-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <div
+                  id="userListLoading"
+                  class="spinner-border spinner-border-sm text-primary d-none"
+                  role="status"
+                  aria-hidden="true"
+                ></div>
+                <small class="text-muted">Vyhledávání podporuje „fráze in:sloupec1,sloupec2“.</small>
+            </div>
+            <div id="datatable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Obrazovka 2: formulář pro úpravu závodníka -->
+      <section id="userFormSection" class="mt-4" style="display: none; max-width: 920px;">
+        <div class="card shadow-3">
+          <div class="card-body">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-end gap-3 mb-3">
+              <button id="backBtnTop" type="button" class="btn btn-light d-none" data-mdb-ripple-init>
+                Zpět
+              </button>
+            </div>
+
+            <form id="userForm" class="row g-3">
+              <!-- Skrytý input pro email -->
+              <input type="hidden" id="email">
+
+              <!-- Typ odpovídače nepoužíváme ve formuláři (ponecháno kvůli formátu dat) -->
+              <input type="hidden" id="deviceType1">
+              <input type="hidden" id="deviceType2">
+
+              <div class="col-12 col-md-4">
+                <label for="name" class="form-label">Jméno</label>
+                <input type="text" id="name" class="form-control" required>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="surname" class="form-label">Příjmení</label>
+                <input type="text" id="surname" class="form-control" required>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="phone" class="form-label">Telefon</label>
+                <input type="tel" id="phone" class="form-control">
+              </div>
+
+              <div class="col-12">
+                <label for="club" class="form-label">Klub</label>
+                <input type="text" id="club" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="glider" class="form-label">Kluzák</label>
+                <input type="text" id="glider" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="imatriculation" class="form-label">Imatrikulace</label>
+                <input type="text" id="imatriculation" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="gliderClass" class="form-label">Třída kluzáku</label>
+                <select id="gliderClass" class="form-select" required>
+                  <option value="club">Club</option>
+                  <option value="combi">Combi</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="paymentDate" class="form-label">Datum platby</label>
+                <input type="date" id="paymentDate" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="amount" class="form-label">Částka</label>
+                <input type="number" id="amount" class="form-control" inputmode="decimal" step="any" min="0">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="currency" class="form-label">Měna</label>
+                <select id="currency" class="form-select">
+                  <option value="">Vyberte měnu</option>
+                  <option value="Kč">Kč</option>
+                  <option value="Euro">€</option>
+                  <option value="Dolar">$</option>
+                  <option value="Libry">£</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="deviceId1" class="form-label">Hlavní Logger</label>
+                <input type="text" id="deviceId1" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label for="deviceId2" class="form-label">Záložní Logger</label>
+                <input type="text" id="deviceId2" class="form-control">
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label for="status" class="form-label">Stav</label>
+                <select id="status" class="form-select" required>
+                  <option value="A">Aktivní</option>
+                  <option value="D">Smazaný</option>
+                </select>
+              </div>
+
+              <div class="col-12 d-flex flex-column flex-md-row gap-2 mt-2">
+                <button id="saveBtn" type="submit" class="btn btn-success" data-mdb-ripple-init>
+                  Uložit změny
+                </button>
+                <button id="backBtnBottom" type="button" class="btn btn-secondary" data-mdb-ripple-init>
+                  Zpět
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/js/all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mdb-ui-kit@3.10.2/js/mdb.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.19/build/js/intlTelInput.min.js"></script>
+
+<script>
+      (() => {
+        'use strict';
+
+        const el = (id) => document.getElementById(id);
+
+        const elements = {
+          message: el('message'),
+          userListLoading: el('userListLoading'),
+          userListSection: el('userListSection'),
+          userFormSection: el('userFormSection'),
+          advancedSearchInput: el('advanced-search-input'),
+          advancedSearchButton: el('advanced-search-button'),
+          dataTable: el('datatable'),
+          userForm: el('userForm'),
+          backBtnTop: el('backBtnTop'),
+          backBtnBottom: el('backBtnBottom'),
+          saveBtn: el('saveBtn'),
+          email: el('email'),
+          name: el('name'),
+          surname: el('surname'),
+          phone: el('phone'),
+          club: el('club'),
+          glider: el('glider'),
+          imatriculation: el('imatriculation'),
+          gliderClass: el('gliderClass'),
+          paymentDate: el('paymentDate'),
+          amount: el('amount'),
+          currency: el('currency'),
+          deviceType1: el('deviceType1'),
+          deviceId1: el('deviceId1'),
+          deviceType2: el('deviceType2'),
+          deviceId2: el('deviceId2'),
+          status: el('status')
+        };
+
+        const state = {
+          usersByEmail: {},
+          iti: null,
+          datatable: null
+        };
+
+        const setLoading = (isLoading) => {
+          if (!elements.userListLoading) return;
+          elements.userListLoading.classList.toggle('d-none', !isLoading);
+        };
+
+        const showMessage = (message, type) => {
+          if (!elements.message) return;
+
+          const safeType = String(type || 'info');
+          elements.message.innerHTML = `
+            <div class="alert alert-${safeType} alert-dismissible fade show" role="alert">
+              ${message}
+              <button type="button" class="btn-close" aria-label="Close" data-mdb-dismiss="alert"></button>
+            </div>
+          `;
+          elements.message.classList.remove('d-none');
+        };
+
+        const hideMessage = () => {
+          if (!elements.message) return;
+          elements.message.classList.add('d-none');
+          elements.message.innerHTML = '';
+        };
+
+        const installErrorHandlers = () => {
+          window.addEventListener('error', (event) => {
+            const msg = event && event.message ? event.message : 'Neznámá chyba v JS';
+            showMessage(`Chyba v klientském skriptu: ${msg}`, 'danger');
+          });
+          window.addEventListener('unhandledrejection', (event) => {
+            const msg = event && event.reason ? String(event.reason) : 'Neznámá chyba Promise';
+            showMessage(`Chyba v klientském skriptu: ${msg}`, 'danger');
+          });
+        };
+
+        const gas = {
+          getUserListManagement: () =>
+            new Promise((resolve, reject) => {
+              google.script.run
+                .withSuccessHandler(resolve)
+                .withFailureHandler(reject)
+                .getUserListManagement();
+            }),
+          getUserDataManagement: (email) =>
+            new Promise((resolve, reject) => {
+              google.script.run
+                .withSuccessHandler(resolve)
+                .withFailureHandler(reject)
+                .getUserDataManagement(email);
+            }),
+          updateUserDataManagement: (email, userData) =>
+            new Promise((resolve, reject) => {
+              google.script.run
+                .withSuccessHandler(resolve)
+                .withFailureHandler(reject)
+                .updateUserDataManagement(email, userData);
+            })
+        };
+
+        const getCountryCodeFromPhone = (phone) => {
+          const countryMap = {
+            '420': 'cz',
+            '421': 'sk',
+            '49': 'de',
+            '44': 'gb',
+            '43': 'at',
+            '39': 'it',
+            '33': 'fr',
+            '31': 'nl',
+            '1': 'us'
+          };
+
+          const phoneCleaned = String(phone || '').replace(/^(\+|00)|\s+/g, '');
+          for (let len = 3; len >= 1; len--) {
+            const prefix = phoneCleaned.substring(0, len);
+            if (countryMap[prefix]) return countryMap[prefix];
+          }
+          return '';
+        };
+
+        const getFlagEmoji = (countryCode) => {
+          if (!countryCode) return '';
+          const codePoints = countryCode
+            .toUpperCase()
+            .split('')
+            .map((char) => 127397 + char.charCodeAt(0));
+          return String.fromCodePoint(...codePoints);
+        };
+
+        const formatPhoneWithFlag = (phoneNumber) => {
+          if (!phoneNumber) return '';
+          const countryCode = getCountryCodeFromPhone(phoneNumber);
+          const flag = getFlagEmoji(countryCode);
+          return flag ? `${flag} ${phoneNumber}` : String(phoneNumber);
+        };
+
+        const updateCurrencyField = () => {
+          const paymentDate = ((elements.paymentDate && elements.paymentDate.value) || '').trim();
+          const amountStr = ((elements.amount && elements.amount.value) || '').trim();
+          const amount = amountStr !== '' ? Number(amountStr) : 0;
+          if (!paymentDate && (!amountStr || amount === 0)) {
+            if (elements.currency) elements.currency.value = '';
+          }
+        };
+
+        const validatePaymentFields = () => {
+          const paymentDate = ((elements.paymentDate && elements.paymentDate.value) || '').trim();
+          const amountStr = ((elements.amount && elements.amount.value) || '').trim();
+          const currency = ((elements.currency && elements.currency.value) || '').trim();
+
+          const hasPaymentDate = Boolean(paymentDate);
+          const hasAmount = amountStr !== '' && Number(amountStr) !== 0;
+          const hasCurrency = Boolean(currency);
+
+          const anyFilled = hasPaymentDate || hasAmount || hasCurrency;
+          if (!anyFilled) return true;
+
+          if (!hasPaymentDate || !hasAmount || !hasCurrency) {
+            showMessage(
+              'Pokud vyplníte některé z polí Platba, Datum platby nebo Měna, musíte vyplnit všechna.',
+              'danger'
+            );
+            return false;
+          }
+
+          return true;
+        };
+
+        const showUserForm = () => {
+          hideMessage();
+          if (elements.userListSection) elements.userListSection.style.display = 'none';
+          if (elements.userFormSection) elements.userFormSection.style.display = 'block';
+        };
+
+        const showUserList = () => {
+          hideMessage();
+          if (elements.userFormSection) elements.userFormSection.style.display = 'none';
+          if (elements.userListSection) elements.userListSection.style.display = 'block';
+          loadUserList();
+        };
+
+        const initPhoneInput = () => {
+          const phoneInput = elements.phone;
+          if (!phoneInput) return;
+          if (state.iti) return;
+
+          if (typeof window.intlTelInput !== 'function') {
+            console.warn('intl-tel-input not available; skipping phone input init.');
+            return;
+          }
+
+          // Geo-IP lookup disabled to avoid script parse issues in sandboxed wrapper.
+          const geoIpLookup = (callback) => {
+            callback('cz');
+          };
+
+          state.iti = window.intlTelInput(phoneInput, {
+            initialCountry: 'auto',
+            separateDialCode: true,
+            formatOnDisplay: true,
+            autoPlaceholder: 'aggressive',
+            preferredCountries: ['cz', 'sk', 'de', 'us', 'gb'],
+            geoIpLookup,
+            utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.19/build/js/utils.js'
+          });
+
+          phoneInput.addEventListener('blur', () => {
+            const number = state.iti ? state.iti.getNumber() : '';
+            if (number && state.iti) state.iti.setNumber(number);
+          });
+
+          if (phoneInput.value) state.iti.setNumber(phoneInput.value);
+        };
+
+        const getUserRowData_ = (user) => {
+          const email = String((user && user.email) || '');
+          const emailKey = email.toLowerCase();
+          if (emailKey) state.usersByEmail[emailKey] = user;
+
+          const amount = Number((user && user.amount) || 0);
+          let paymentInfo = '-';
+          if (amount && amount !== 0) {
+            let formattedDate = '';
+            if (user && user.paymentDate) {
+              const parts = String(user.paymentDate).split('-');
+              if (parts.length === 3) {
+                const day = Number.parseInt(parts[2], 10);
+                const month = Number.parseInt(parts[1], 10);
+                const year = String(parts[0]).substring(2, 4);
+                formattedDate = ` (${day}.${month}.${year})`;
+              }
+            }
+            const currency = (user && user.currency) || '';
+            paymentInfo = `${amount} ${currency}${formattedDate}`.trim();
+          }
+
+          const actionHtml = `
+            <button type="button" class="btn btn-primary btn-sm" data-email="${email}" data-mdb-ripple-init>
+              Upravit
+            </button>
+          `;
+
+          return [
+            (user && user.name) || '',
+            (user && user.surname) || '',
+            email,
+            formatPhoneWithFlag((user && user.phone) || ''),
+            (user && user.club) || '',
+            (user && user.gliderClass) || '',
+            paymentInfo,
+            actionHtml
+          ];
+        };
+
+        const renderFallbackTable_ = (rows) => {
+          if (!elements.dataTable) return;
+          const tableHtml = `
+            <div class="table-responsive">
+              <table class="table table-hover table-striped table-bordered align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Jméno</th>
+                    <th>Příjmení</th>
+                    <th>Email</th>
+                    <th>Telefon</th>
+                    <th>Klub</th>
+                    <th>Třída kluzáku</th>
+                    <th>Platba</th>
+                    <th>Akce</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows
+                    .map(
+                      (row) => `
+                        <tr>
+                          <td>${row[0]}</td>
+                          <td>${row[1]}</td>
+                          <td>${row[2]}</td>
+                          <td>${row[3]}</td>
+                          <td>${row[4]}</td>
+                          <td>${row[5]}</td>
+                          <td>${row[6]}</td>
+                          <td>${row[7]}</td>
+                        </tr>
+                      `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+          elements.dataTable.innerHTML = tableHtml;
+        };
+
+        const renderUsers = (users) => {
+          if (!elements.dataTable) return;
+          state.usersByEmail = {};
+
+          const rows = (users || []).map((user) => getUserRowData_(user));
+
+          const data = {
+            columns: [
+              { label: 'Jméno', field: 'name' },
+              { label: 'Příjmení', field: 'surname' },
+              { label: 'Email', field: 'email' },
+              { label: 'Telefon', field: 'phone' },
+              { label: 'Klub', field: 'club' },
+              { label: 'Třída kluzáku', field: 'gliderClass' },
+              { label: 'Platba', field: 'payment' },
+              { label: 'Akce', field: 'action' }
+            ],
+            rows
+          };
+
+          const canUseDatatable =
+            window.mdb && typeof window.mdb.Datatable === 'function';
+
+          if (canUseDatatable) {
+            if (!state.datatable) {
+              state.datatable = new window.mdb.Datatable(elements.dataTable, data, {
+                pagination: true,
+                entries: 25,
+                entriesOptions: [10, 25, 50, 100]
+              });
+            } else {
+              state.datatable.update(data);
+            }
+          } else {
+            state.datatable = null;
+            renderFallbackTable_(rows);
+          }
+        };
+
+        const runAdvancedSearch = (value) => {
+          const query = String(value || '');
+          if (state.datatable) {
+            let [phrase, columns] = query.split(' in:').map((str) => str.trim());
+            if (columns) {
+              columns = columns.split(',').map((str) => str.toLowerCase().trim());
+            }
+            state.datatable.search(phrase, columns);
+            return;
+          }
+
+          if (!elements.dataTable) return;
+          const phrase = query.toLowerCase();
+          const rows = elements.dataTable.querySelectorAll('tbody tr');
+          rows.forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(phrase) ? '' : 'none';
+          });
+        };
+
+        const loadUserList = () => {
+          console.log('Načítám seznam závodníků');
+          setLoading(true);
+
+          return gas
+            .getUserListManagement()
+            .then((users) => {
+              if (!users || users.length === 0) {
+                clearUserTable();
+                showMessage('Žádní závodníci k zobrazení.', 'info');
+                return;
+              }
+
+              renderUsers(users);
+            })
+            .catch((error) => {
+              console.error('Chyba při načítání uživatelů:', error);
+              showMessage('Nepodařilo se načíst seznam závodníků.', 'danger');
+            })
+            .then(() => {
+              setLoading(false);
+            });
+        };
+
+        const fillUserForm = (user) => {
+          if (elements.advancedSearchInput) elements.advancedSearchInput.value = '';
+
+          elements.email.value = (user && user.email) || '';
+          elements.name.value = (user && user.name) || '';
+          elements.surname.value = (user && user.surname) || '';
+          elements.phone.value = (user && user.phone) || '';
+          elements.club.value = (user && user.club) || '';
+          elements.glider.value = (user && user.glider) || '';
+          elements.imatriculation.value = (user && user.imatriculation) || '';
+          elements.gliderClass.value = (user && user.gliderClass) || 'club';
+          elements.paymentDate.value = (user && user.paymentDate) || '';
+          elements.amount.value = user && user.amount ? String(user.amount) : '';
+          elements.currency.value = (user && user.currency) || '';
+          elements.deviceType1.value = (user && user.deviceType1) || '';
+          elements.deviceId1.value = (user && user.deviceId1) || '';
+          elements.deviceType2.value = (user && user.deviceType2) || '';
+          elements.deviceId2.value = (user && user.deviceId2) || '';
+          elements.status.value = (user && user.status) || 'A';
+
+          if (state.iti) {
+            if (user && user.phone) state.iti.setNumber(user.phone);
+            else state.iti.setNumber('');
+          }
+
+          updateCurrencyField();
+          showUserForm();
+        };
+
+        const editUser = (email) => {
+          const key = String(email || '').toLowerCase();
+          const cachedUser = state.usersByEmail[key];
+          if (cachedUser) {
+            fillUserForm(cachedUser);
+            return;
+          }
+
+          gas
+            .getUserDataManagement(email)
+            .then((user) => {
+              if (user) fillUserForm(user);
+              else showMessage('Uživatel nenalezen.', 'warning');
+            })
+            .catch((error) => {
+              console.error('Chyba při načítání uživatele:', error);
+              showMessage('Nepodařilo se načíst údaje uživatele.', 'danger');
+            });
+        };
+
+        const saveUserData = () => {
+          if (!validatePaymentFields()) return;
+
+          const phoneNumber =
+            (state.iti ? state.iti.getNumber() : '') || String((elements.phone && elements.phone.value) || '');
+          const email = String((elements.email && elements.email.value) || '');
+
+          const amountStr = String((elements.amount && elements.amount.value) || '').trim();
+          const amount = amountStr !== '' ? Number(amountStr) : 0;
+
+          const userData = {
+            name: elements.name.value,
+            surname: elements.surname.value,
+            phone: phoneNumber,
+            club: elements.club.value || '',
+            glider: elements.glider.value || '',
+            imatriculation: elements.imatriculation.value || '',
+            gliderClass: elements.gliderClass.value || 'club',
+            paymentDate: elements.paymentDate.value || '',
+            amount: Number.isFinite(amount) ? amount : 0,
+            currency: elements.currency.value || '',
+            deviceType1: elements.deviceType1.value || '',
+            deviceId1: elements.deviceId1.value || '',
+            deviceType2: elements.deviceType2.value || '',
+            deviceId2: elements.deviceId2.value || '',
+            status: elements.status.value || 'A'
+          };
+
+          elements.saveBtn.disabled = true;
+          elements.saveBtn.classList.add('disabled');
+          gas
+            .updateUserDataManagement(email, userData)
+            .then((ok) => {
+              if (ok) {
+                showMessage('Data byla úspěšně uložena.', 'success');
+                setTimeout(hideMessage, 5000);
+                showUserList();
+              } else {
+                showMessage('Nepodařilo se uložit data.', 'danger');
+              }
+            })
+            .catch((error) => {
+              console.error('Chyba při ukládání:', error);
+              showMessage('Chyba při ukládání dat.', 'danger');
+            })
+            .then(() => {
+              elements.saveBtn.disabled = false;
+              elements.saveBtn.classList.remove('disabled');
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+          installErrorHandlers();
+          initPhoneInput();
+
+          if (elements.userSearchInput) elements.userSearchInput.addEventListener('input', filterUsers);
+
+          if (elements.advancedSearchButton) {
+            elements.advancedSearchButton.addEventListener('click', () => {
+              runAdvancedSearch(elements.advancedSearchInput ? elements.advancedSearchInput.value : '');
+            });
+          }
+
+          if (elements.advancedSearchInput) {
+            elements.advancedSearchInput.addEventListener('keydown', (event) => {
+              if (event.keyCode === 13) {
+                runAdvancedSearch(event.target.value);
+              }
+            });
+          }
+
+          if (elements.paymentDate) elements.paymentDate.addEventListener('input', updateCurrencyField);
+          if (elements.amount) elements.amount.addEventListener('input', updateCurrencyField);
+
+          if (elements.backBtnTop) elements.backBtnTop.addEventListener('click', showUserList);
+          if (elements.backBtnBottom) elements.backBtnBottom.addEventListener('click', showUserList);
+
+          if (elements.userForm) {
+            elements.userForm.addEventListener('submit', (event) => {
+              event.preventDefault();
+              saveUserData();
+            });
+          }
+
+          // Reset any browser-restored value so it doesn't hide all rows.
+          if (elements.advancedSearchInput) elements.advancedSearchInput.value = '';
+
+          loadUserList();
+        });
+
+        document.addEventListener('click', (event) => {
+          const btn = event.target.closest('button[data-email]');
+          if (!btn) return;
+          editUser(btn.dataset.email);
+        });
+      })();
+    </script>
+  </body>
+</html>

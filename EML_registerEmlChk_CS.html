@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <base target="_top">
+    <title>Přijetí přihlášky</title>
+  </head>
+  <body>
+    <h3>Přijetí přihlášky.</h3>
+    <p>
+      Vaše přihláška na {{raceName}} byl přijata s následujícími údaji:
+    </p>
+    <br/>    
+    <table border="1" cellspacing="0" cellpadding="4">
+      <tbody>
+        {{parametersTable}}
+      </tbody>
+    </table>
+    <br/>
+    <p>
+      Pro dokončení registrace potvrďtě svůj email na <a href="https://www.{{siteURL}}/#/?registrationsubmittoken={{registerToken}}" rel="noopener" target="_blank">tomto odkazu</a>.
+    </p>
+    </br>
+    {{signature}}
+    <br/>
+    <p>
+      <i>Pokud email není určen Vám, ignorujte jej prosím.</i>
+    </p>
+  </body>
+</html>
