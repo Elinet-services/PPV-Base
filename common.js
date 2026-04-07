@@ -330,22 +330,59 @@ function generateTemplateTable(parameters)
   return tableRows;
 } //  generateTemplateTable
 
+function trimTrailingSlash_(value)
+{
+  return String(value || '').replace(/\/+$/, '');
+}
+
+function trimLeadingHashSlash_(value)
+{
+  return String(value || '').replace(/^#?\/?/, '');
+}
+
+function getRuntimeMailContext_()
+{
+  const defaultSiteHost = String(g_domainParameters.siteURL || '').trim();
+  const defaultAppBaseUrl = defaultSiteHost ? `https://www.${defaultSiteHost}` : '';
+  const appBaseUrl = trimTrailingSlash_(getScriptProperty_('PPV_APP_BASE_URL', defaultAppBaseUrl));
+  const siteHost = String(getScriptProperty_('PPV_SITE_HOST', defaultSiteHost)).trim() || defaultSiteHost;
+  const supportEmail = String(getScriptProperty_('PPV_SUPPORT_EMAIL', `registrace@${defaultSiteHost || 'ppvcup.cz'}`)).trim();
+  const senderName = String(getScriptProperty_('PPV_EMAIL_SENDER_NAME', g_domainParameters.emailSenderName || 'PPV Cup')).trim();
+  const replyTo = String(getScriptProperty_('PPV_EMAIL_REPLY_TO', supportEmail)).trim();
+  const fromEmail = String(getScriptProperty_('PPV_EMAIL_FROM', `registrace@${defaultSiteHost || 'ppvcup.cz'}`)).trim();
+  const environmentLabel = String(getScriptProperty_('PPV_ENV_LABEL', '')).trim().toUpperCase();
+  const publicRootPath = trimLeadingHashSlash_(getScriptProperty_('PPV_PUBLIC_ROOT_PATH', ''));
+
+  return {
+    ...g_domainParameters,
+    siteURL: siteHost,
+    siteHost,
+    appBaseUrl: publicRootPath ? `${appBaseUrl}/${publicRootPath}` : appBaseUrl,
+    supportEmail,
+    emailSenderName: senderName,
+    replyTo,
+    fromEmail,
+    environmentLabel,
+  };
+}
+
 //  ------------------------------------------------------------------------------------
 function sendEmailWithTemplate(templateName, recipient, subject, params)
 {
   Logger.log('Email to:%s subject: %s', recipient, subject);
   // Načtení HTML šablony jako text
   let template = HtmlService.createHtmlOutputFromFile(templateName +'_'+ languageList[g_languageColumn - 1]).getContent();
+  const mailContext = getRuntimeMailContext_();
   
   // Dynamická náhrada všech parametrů
-  params.forEach(param => {
+  (params || []).forEach(param => {
     const placeholder = `{{${param.name}}}`;                  // Hledaný výraz ve tvaru {{nazev}}
     template = template.replaceAll(placeholder, param.value); // Nahrazení hodnoty
   });
 
   // náhrada parametrů závodu
-  for (let key in g_domainParameters) {
-    if (g_domainParameters.hasOwnProperty(key)) {
+  for (let key in mailContext) {
+    if (mailContext.hasOwnProperty(key)) {
       //  Logger.log('%s = %s', key, g_domainParameters[key])
       const placeholder = `{{${key}}}`;                       // Hledaný výraz ve tvaru {{nazev}}
       template = template.replaceAll(placeholder, g_domainParameters[key]); // Nahrazení hodnoty
@@ -374,6 +411,38 @@ function sendEmailWithTemplate(templateName, recipient, subject, params)
   const emailOverrideTo = getScriptProperty_("PPV_EMAIL_OVERRIDE_TO", "jiri.janda@elinet.cz").trim();
   const targetRecipient = emailOverrideTo || recipient;
   const effectiveSubject = emailOverrideTo ? `[DEV:${recipient}] ${subject}` : subject;
+  GmailApp.sendEmail(targetRecipient, effectiveSubject, "", options);
+
+} //  sendEmailWithTemplate
+
+function sendEmailWithTemplate(templateName, recipient, subject, params)
+{
+  Logger.log('Email to:%s subject: %s', recipient, subject);
+  let template = HtmlService.createHtmlOutputFromFile(templateName +'_'+ languageList[g_languageColumn - 1]).getContent();
+  const mailContext = getRuntimeMailContext_();
+
+  (params || []).forEach(param => {
+    const placeholder = `{{${param.name}}}`;
+    template = template.replaceAll(placeholder, param.value);
+  });
+
+  for (let key in mailContext) {
+    if (mailContext.hasOwnProperty(key)) {
+      const placeholder = `{{${key}}}`;
+      template = template.replaceAll(placeholder, mailContext[key]);
+    }
+  }
+
+  let options = {
+    htmlBody: template,
+    replyTo: mailContext.replyTo,
+    name: mailContext.emailSenderName,
+    from: mailContext.fromEmail
+  }
+  const emailOverrideTo = getScriptProperty_("PPV_EMAIL_OVERRIDE_TO", "jiri.janda@elinet.cz").trim();
+  const targetRecipient = emailOverrideTo || recipient;
+  const subjectPrefix = mailContext.environmentLabel ? `[${mailContext.environmentLabel}] ` : '';
+  const effectiveSubject = emailOverrideTo ? `${subjectPrefix}[MAIL->${recipient}] ${subject}` : `${subjectPrefix}${subject}`;
   GmailApp.sendEmail(targetRecipient, effectiveSubject, "", options);
 
 } //  sendEmailWithTemplate

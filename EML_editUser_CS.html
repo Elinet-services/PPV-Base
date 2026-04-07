@@ -2,14 +2,12 @@
 <html lang="cs">
   <head>
     <base target="_top">
-    <title>Změna údajů uživatele</title>
+    <title>Úprava přihlášky</title>
   </head>
   <body>
-    <h3>Změna údajů uživatele.</h3>
-    <p>
-      Vaše registrace na {{raceName}} byla změněna s následujícími údaji:
-    </p>
-    <br/>    
+    <h3>Úprava přihlášky.</h3>
+    <p>Vaše přihláška na {{raceName}} byla upravena s následujícími údaji:</p>
+    <br/>
     <table border="1" cellspacing="0" cellpadding="4">
       <tbody>
         {{parametersTable}}
@@ -17,14 +15,12 @@
     </table>
     <br/>
     <p>
-      V případě jakýchkoli dotazů nás můžete kontaktovat na emailu: <a href="mailto:registrace@{{siteURL}}">registrace@ppvcup.cz</a>.<br/>
-      Další informace budeme v průběhu času publikovat na webových stránkách závodu: <a href="https://www.{{siteURL}}/" rel="noopener" target="_blank">https://www.{{siteURL}}/</a>.<br/>
+      V případě jakýchkoli dotazů nás můžete kontaktovat na emailu: <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.<br/>
+      Další informace budeme v průběhu času publikovat na webových stránkách závodu: <a href="{{appBaseUrl}}/" rel="noopener" target="_blank">{{appBaseUrl}}/</a>.<br/>
     </p>
-    </br>
-    <p>{{signature}}</p>    
     <br/>
-    <p>
-      <i>Pokud email není určen Vám, ignorujte jej prosím.</i>
-    </p>
+    {{signature}}
+    <br/>
+    <p><i>Pokud email není určen Vám, ignorujte jej prosím.</i></p>
   </body>
 </html>

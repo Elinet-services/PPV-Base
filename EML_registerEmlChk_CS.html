@@ -6,10 +6,8 @@
   </head>
   <body>
     <h3>Přijetí přihlášky.</h3>
-    <p>
-      Vaše přihláška na {{raceName}} byl přijata s následujícími údaji:
-    </p>
-    <br/>    
+    <p>Vaše přihláška na {{raceName}} byla přijata s následujícími údaji:</p>
+    <br/>
     <table border="1" cellspacing="0" cellpadding="4">
       <tbody>
         {{parametersTable}}
@@ -17,13 +15,12 @@
     </table>
     <br/>
     <p>
-      Pro dokončení registrace potvrďtě svůj email na <a href="https://www.{{siteURL}}/#/?registrationsubmittoken={{registerToken}}" rel="noopener" target="_blank">tomto odkazu</a>.
+      Pro dokončení registrace potvrďte svůj email na
+      <a href="{{appBaseUrl}}/#/?registrationsubmittoken={{registerToken}}" rel="noopener" target="_blank">tomto odkazu</a>.
     </p>
-    </br>
+    <br/>
     {{signature}}
     <br/>
-    <p>
-      <i>Pokud email není určen Vám, ignorujte jej prosím.</i>
-    </p>
+    <p><i>Pokud email není určen Vám, ignorujte jej prosím.</i></p>
   </body>
 </html>

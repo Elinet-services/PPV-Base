@@ -6,12 +6,10 @@
   </head>
   <body>
     <h3>Potvrzení přihlášky.</h3>
-    </br>
+    <br/>
     <p>Vážený závodníku,</p>
-    </br>
-    <p>
-      byl(a) jste úspěšně registrován(a) na závody {{raceName}} s následujícími údaji:
-    </p>
+    <br/>
+    <p>byl(a) jste úspěšně registrován(a) na závody {{raceName}} s následujícími údaji:</p>
     <br/>
     <table border="1" cellspacing="0" cellpadding="4">
       <tbody>
@@ -20,25 +18,22 @@
     </table>
     <br/>
     <p>
-      V tuto chvíli je Vaše pořadí fixováno do {{applicationDeadline}} a bude potvrzene, pokud do této doby dojde k zaplacení startovného.<br/>
+      V tuto chvíli je Vaše pořadí fixováno do {{applicationDeadline}} a bude potvrzené, pokud do této doby dojde k zaplacení startovného.<br/>
       Instrukce k platbě startovného:<br/>
       Bankovní spojení: Raiffeisenbank, pobočka Praha 2 Bělehradská 100 <br/>
       Číslo účtu: CZK 7506657001/5500 <br/>
-      Jako variabilní symbol uveďte Vaše telefoní číslo: <b>{{varSymbol}}</b><br/>
+      Jako variabilní symbol uveďte Vaše telefonní číslo: <b>{{varSymbol}}</b><br/>
       Startovné: {{entryFee}}
     </p>
     <br/>
     <p>
-      V případě jakýchkoli dotazů nás můžete kontaktovat na emailu: <a href="mailto:registrace@{{siteURL}}">registrace@ppvcup.cz</a>.<br/>
-      Další informace budeme v průběhu času publikovat na webových stránkách závodu: <a href="https://www.{{siteURL}}/" rel="noopener" target="_blank">https://www.{{siteURL}}/</a>.<br/>
-      Údaje zadané při registraci můžete změnit <a href="https://www.{{siteURL}}/#/login" rel="noopener" target="_blank">po přihlášení</a>.
+      V případě jakýchkoli dotazů nás můžete kontaktovat na emailu: <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.<br/>
+      Další informace budeme v průběhu času publikovat na webových stránkách závodu: <a href="{{appBaseUrl}}/" rel="noopener" target="_blank">{{appBaseUrl}}/</a>.<br/>
+      Údaje zadané při registraci můžete změnit <a href="{{appBaseUrl}}/#/login" rel="noopener" target="_blank">po přihlášení</a>.
     </p>
-
     <br/>
     {{signature}}
     <br/>
-    <p>
-      <i>Pokud email není určen Vám, ignorujte jej prosím.</i>
-    </p>
+    <p><i>Pokud email není určen Vám, ignorujte jej prosím.</i></p>
   </body>
 </html>
