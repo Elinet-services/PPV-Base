@@ -290,7 +290,31 @@ function testResetPasswordFromRegistration() {
   doPost(e);
 }
 
+//
+function testSaveDocument() {
+  
+  let e = {"postData": {
+              "contents":JSON.stringify({
+                  "action": 'savedocument',
+                  "domain": 'ppvcup2026',
+                  "token":"54c3d57641f3d51f1f13f03a795cb4574cf05d02069fc1b5b071fc5205a9cfc3", //  login token
+                  "filename":"aaa.txt", 
+                  "docName": "Dokument aaa",
+                  "fileId":"", 
+                  "fileBase64": "data:text/plain;base64,XFxDaGFybGVzTkFTXGhvbWVzXFNoYXJlXFNoYXJlDQpcXENoYXJsZXNOQVNcaG9tZQ==",
+                  "row": null, 
+                  "size": 49, 
+                  "description": "popisek", 
+                  "mimeType": "text/plain", 
+                  "published": false,
+                  "source": "unittest",
+                  "language":"cs"
+                })
+              }
+          };
 
+  doPost(e);
+}
 
 function testRacerManagementReadUpdateReadFormat(email) {
   var report = {

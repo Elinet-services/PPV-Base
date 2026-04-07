@@ -1,7 +1,12 @@
-const C_SHEET_USERS_ID    = "1HmNHVjqBVCMOy0hz9g6FB-6WRU68tyv0tuNWd9Sz-R4"; //  Sheet s tabulkou useru
-const C_SHEET_SERVICE_ID  = "1HmNHVjqBVCMOy0hz9g6FB-6WRU68tyv0tuNWd9Sz-R4"; //  Sheet s rizenim zavodu
+function getScriptProperty_(name, fallbackValue) {
+  const value = PropertiesService.getScriptProperties().getProperty(name);
+  return value !== null && value !== "" ? value : fallbackValue;
+}
+
+const C_SHEET_USERS_ID    = getScriptProperty_("PPV_SOURCE_SPREADSHEET_ID", "1A7ea7-hQw0mtY8IYQGprb3_4StRu5TN-VmFDwpM0D44"); //  Sheet s tabulkou useru
+const C_SHEET_SERVICE_ID  = getScriptProperty_("PPV_SERVICE_SPREADSHEET_ID", C_SHEET_USERS_ID); //  Sheet s rizenim zavodu
 const C_DOMAIN_GENERAL    = 'general';                                      //  nazev general domeny pro UserAttributes
-const C_FOLDERID_DOCUMENTS = '1dlVyQh3UNvJecAzXGFAQa725ZfBycocn';
+const C_FOLDERID_DOCUMENTS = getScriptProperty_("PPV_DOCUMENTS_FOLDER_ID", '1cxvcr10q0gK8cBL4aPS4wfi67ew2zMjw');
 const g_dateFormat  = 'dd.MM.yyyy HH:mm';
 
 const sheetUsers        = SpreadsheetApp.openById(C_SHEET_USERS_ID).getSheetByName('Users');          //  sheet klientu

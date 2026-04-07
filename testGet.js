@@ -80,19 +80,10 @@ function testGetNotes()
 function testGetDocumentList()
 {
     let e = {"parameter":{
-                  "action": 'documentlist'
-                }
-          };
-
-  doGet(e);  
-}
-
-function testGetAll()
-{
-    let e = {"parameter":{
-                  "action": 'getall',
-                  "domain": "ppvcup2026",
-                  "limit": "1000"
+                  "action": 'documentlist',
+                  domain: "ppvcup2026",
+                  token: "54c3d57641f3d51f1f13f03a795cb4574cf05d02069fc1b5b071fc5205a9cfc3",
+                  alldocuments: "1"
                 }
           };
 

@@ -1,8 +1,4 @@
 # Local-only scratch / backups (do not push to Apps Script)
 _tmp_backup/**
 _tmp_clones/**
-_tmp_mdb/**
-Base/_tmp_mdb/**
-_tmp_rm.js
-_tmp_rm_rendered.html
 

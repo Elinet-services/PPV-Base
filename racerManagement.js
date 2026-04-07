@@ -27,7 +27,8 @@ function formatUser(user) {
     deviceId1: user.deviceId1 || '',
     deviceType2: user.deviceType2 || '',
     deviceId2: user.deviceId2 || '',
-    status: user.status || 'A'
+    status: user.status || 'A',
+    startCode: user.startCode || ''
   };
 }
 

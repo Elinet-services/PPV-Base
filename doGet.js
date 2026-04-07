@@ -25,19 +25,14 @@ function doGet(e)
       else if (rqParameter.action === 'checkemail')
           responseData = checkEmail(rqParameter);
       
-      else if (rqParameter.action === 'getall') {
-          responseData = {
-            noteList: getNoteList(),
-            documentList: getDocumentList()            
-          };
-      } else {
+      else {
         if (rqParameter.action === "notes")   //  pozadavek na seznam novinek + pocasi
           responseArray = getNoteList();
           //  weatherJSON = getWeatherJSON();
         else if (rqParameter.action === "racerlist")  //  pozadavek na seznam zavodniku
           responseArray = getRacerList(rqParameter);
         else if (rqParameter.action === "documentlist") //  pozadavek na seznam zavodniku
-          responseArray = getDocumentList();
+          responseArray = getDocumentList(rqParameter);
         else
           throwError("ActionNotImplemented", 'ERR_INVALID_REQUEST');
 
@@ -140,7 +135,7 @@ function getNoteList ()
 
 //  -------------------------------------------
 //  seznam dokumentu v google drive
-function getDocumentList ()
+function getDocumentList (rqParameter)
 {
   g_logMessage  += 'DocumentList-';
   log('- getDocumentList')
@@ -148,10 +143,29 @@ function getDocumentList ()
   const data = sheetDocuments.getRange(1, 1, sheetDocuments.getLastRow(), 7).getValues();
   const headers = data.shift();                         //  hlavicka, seznam sloupcu
 
-  let documentsArray = data
-    .filter(r => !!r[6])  //  jen publikovane
-    .map(r => {
-      let obj = {};
+  // rozhodneme, jestli chceme vsechny záznamy (alldocuments param) - povolit pouze po overeni tokenu
+  const wantAll = rqParameter && (rqParameter.alldocuments === '1' || rqParameter.alldocuments === 'true');
+log('wantAll=' + wantAll);
+  let allowAll = false;
+  if (wantAll) {
+    try {
+      // ověření tokenu a práv; pokud checkToken selže, fallbackneme na publikované
+log('allowAll=' + allowAll);
+      checkToken(rqParameter.token, 'documentmanagement');
+      allowAll = true;
+log('allowAll=' + allowAll);
+    } catch (e) {
+      log('getDocumentList: token invalid or no rights, returning published only');
+      allowAll = false;
+    }
+  }
+  g_logMessage  += 'allowAll:'+ allowAll +'-';
+
+  const rows = data.filter(r => allowAll ? true : !!r[6]); // r[6] = jen publikovane
+
+  let documentsArray = rows.map(r => {
+    let obj = {};
+
       headers.forEach((h, i) => {
         if (h === 'dateInserted') //  formatovat datum
           obj[h] = dateToString(r[i], g_dateFormat);

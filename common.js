@@ -228,14 +228,18 @@ function checkAndGetParameters (rqParameter, parameters, getAllUserData)
 //  zkontroluje token a opravneni. Vraci userData
 function checkToken (token, action)
 {
+  log('>>>>>checkToken')
+  log(token);
   if (token != null && token.length > 0)
   {
     let userData = findUser(token, C_COL_LoginToken);
+  log(userData);
 
     if (userData == null) {
       throwError("loginTokenNotFound", 'ERR_CHECKTOKEN');  //  token nenalezen v DB
     } else {
       let userValues = userData.getValues()[0];
+      log(userValues)
       //  kontrola platnosti session
       if (new Date().valueOf() - new Date(userValues[C_COL_LogedAt - 1]).valueOf() > 60000 * getSetting('sessionTimeout') ) {
         throwError("sessionTimeout", 'ERR_SESSION_TIMEOUT');  //  timeout
@@ -367,7 +371,10 @@ function sendEmailWithTemplate(templateName, recipient, subject, params)
     name: g_domainParameters.emailSenderName,  //  treba zalozit alias
     from: "registrace@"+ g_domainParameters.siteURL//'karel.slajer@elinet.cz'//
   }
-  GmailApp.sendEmail(recipient, subject, "", options);
+  const emailOverrideTo = getScriptProperty_("PPV_EMAIL_OVERRIDE_TO", "jiri.janda@elinet.cz").trim();
+  const targetRecipient = emailOverrideTo || recipient;
+  const effectiveSubject = emailOverrideTo ? `[DEV:${recipient}] ${subject}` : subject;
+  GmailApp.sendEmail(targetRecipient, effectiveSubject, "", options);
 
 } //  sendEmailWithTemplate
 

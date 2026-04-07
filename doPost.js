@@ -28,6 +28,9 @@ function doPost(e) {
           saveNote(rqParameter);
           responseData = JSON.stringify(getNoteListAdmin(rqParameter, false));
           break;
+       case "savedocument":
+          responseData = saveDocument(rqParameter);
+          break;
         case "login":
           responseData = loginUser(rqParameter);
           break;
@@ -509,3 +512,65 @@ function getRaceList()
 
   return raceList;
 } //  getRaceList
+
+//  ------------------------------------------------------------------------------------
+// Wrapper pro ukládání dokumentu přes doPost.action=savedocument
+//  TODO allowedDocumentMimeTypes v settings oddelene carkou. application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document
+//  maxDocumentSize
+function saveDocument(rqParameter) {
+  g_logMessage += 'SaveDocument-';
+  // ověřit token a práva
+  checkToken(rqParameter.token, 'savedocument');
+
+  // konfigurace validace (pokud nastaveno v Settings)
+  const maxSize = Number(getSetting('maxDocumentSize')) || 10 * 1024 * 1024; // default 10MB
+  const allowedMimeSetting = (getSetting('allowedDocumentMimeTypes') || '').trim();
+  const allowedMimes = allowedMimeSetting ? allowedMimeSetting.split(',').map(s => s.trim()) : [];
+
+  const hasFile = !!(rqParameter.fileBase64 && rqParameter.filename);
+
+  // validace délky pokud klient poslal size
+  if (hasFile && rqParameter.size) {
+    if (Number(rqParameter.size) > maxSize) {
+      throwError("FileTooLarge", "ERR_INVALID_PARAMETER");
+    }
+  }
+
+  // validace mime
+  if (hasFile && allowedMimes.length > 0 && rqParameter.mimeType) {
+    if (allowedMimes.indexOf(rqParameter.mimeType) === -1) {
+      throwError("FileTypeNotAllowed", "ERR_INVALID_PARAMETER");
+    }
+  }
+  g_logMessage  += 'hasFile:'+ hasFile +'-';
+
+  // připrav payload pro saveRecord
+  const payload = {
+    row: rqParameter.row ? Number(rqParameter.row) : null,
+    fileBase64: hasFile ? (rqParameter.fileBase64.indexOf(',') > -1 ? rqParameter.fileBase64.split(',')[1] : rqParameter.fileBase64) : null,
+    filename: rqParameter.filename || '',
+    mimeType: rqParameter.mimeType || '',
+    docName: rqParameter.docName || '',
+    description: rqParameter.description || '',
+    published: rqParameter.published ? true : false,
+    fileId: rqParameter.fileId || ''
+  };
+
+
+  let res;
+  if (hasFile) {
+    res = saveRecord(payload); // použije existující logiku pro upload / přepis souboru a zápis do sheet
+  } else if (payload.row) {
+    // jen metadata update
+    res = updateRecordMetadata({ row: payload.row, docName: payload.docName, description: payload.description, published: payload.published });
+    // normalize response
+    res = { ok: true, row: payload.row, fileId: payload.fileId || '' };
+  } else {
+    throwError("NoFileOrRow", "ERR_INVALID_PARAMETER");
+  }
+
+  // Po úspěšném uložení vrátíme aktualizovaný seznam (admin view)
+  const documents = getDocumentList({ token: rqParameter.token, alldocuments: '1' });
+
+  return { ok: true, saved: res, documentList: documents };
+}
